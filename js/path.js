@@ -29,6 +29,17 @@ const PATH = {
         setTimeout(() => check.classList.remove('active'), 800);
     },
 
+    updateStreakVisuals() {
+        const overlay = document.getElementById('ex-overlay');
+        if (!overlay) return;
+        overlay.classList.remove('streak-5', 'streak-10');
+        if (this.comboCount >= 10) {
+            overlay.classList.add('streak-10');
+        } else if (this.comboCount >= 5) {
+            overlay.classList.add('streak-5');
+        }
+    },
+
     init() {
         const hasData = this.extractUnits();
         if (!hasData) return;
@@ -41,7 +52,7 @@ const PATH = {
         DICTIONARY_DATA.forEach(item => {
             if(item.unit) unitSet.add(item.unit.trim());
         });
-        
+
         this.units = Array.from(unitSet).sort((a, b) => {
             const matchA = a.match(/\d+/);
             const matchB = b.match(/\d+/);
@@ -52,7 +63,7 @@ const PATH = {
 
         this.pathNodes = [];
         this.sectionsData = [[], [], [], []];
-        
+
         // Distribución dinámica: divide el total de unidades equitativamente entre las 4 secciones
         this.units.forEach((unitName, index) => {
             const sectionIndex = Math.min(3, Math.floor((index / this.units.length) * 4));
@@ -81,9 +92,9 @@ const PATH = {
     render() {
         const container = document.getElementById('path-container');
         if (!container) return;
-        
+
         container.innerHTML = '';
-        
+
         let highestUnlockedIndex = 0;
         this.pathNodes.forEach(node => {
             if (window.STATE && window.STATE.unitProgress[node.name]) {
@@ -94,14 +105,14 @@ const PATH = {
         this.sectionsData.forEach((secUnits, secIdx) => {
             if (secUnits.length === 0) return;
             const config = this.sectionsConfig[secIdx];
-            
+
             const isActiveSection = secUnits.some(u => u.globalIndex === highestUnlockedIndex);
-            
+
             const secEl = document.createElement('div');
             secEl.className = `path-section ${isActiveSection ? 'expanded' : ''}`;
-            
+
             const icons = ["👤", "👋", "🏔️", "🚌", "❓", "❤️", "👥", "📍", "📚", "🗣️"];
-            
+
             secEl.innerHTML = `
                 <div class="path-section-bg" style="background-image: ${config.bg}"></div>
                 <div class="path-header" style="background: ${config.bg}; box-shadow: 0 8px 0 rgba(0,0,0,0.2)" onclick="this.parentElement.classList.toggle('expanded')">
@@ -115,7 +126,7 @@ const PATH = {
                         const isCompleted = window.STATE && window.STATE.unitProgress[u.name];
                         const isLocked = u.globalIndex > highestUnlockedIndex;
                         const isCurrent = u.globalIndex === highestUnlockedIndex;
-                        
+
                         let iconHtml = "";
                         let nodeStyle = "";
                         let onclickStr = "";
@@ -226,14 +237,14 @@ const PATH = {
 
     unlockAll() {
         if (!window.STATE) return;
-        
+
         // Desbloquear solo las unidades reales; los nodos de repaso se habilitan por progresión normal.
         this.pathNodes.forEach(node => {
             if (node.type === 'unit') {
                 window.STATE.unitProgress[node.name] = true;
             }
         });
-        
+
         window.STATE.save();
         this.render();
     },
@@ -267,11 +278,11 @@ const PATH = {
     startReview(sectionIndex, nodeName) {
         this.currentUnitName = nodeName;
         this.isReviewMode = true;
-        
+
         const sectionUnitsNames = this.sectionsData[sectionIndex]
             .filter(n => n.type === 'unit')
             .map(n => n.name);
-            
+
         this.currentVocab = DICTIONARY_DATA.filter(i => i.unit && sectionUnitsNames.includes(i.unit.trim()));
         if (this.currentVocab.length === 0) return alert("Esta sección no tiene vocabulario para repasar.");
 
@@ -285,7 +296,7 @@ const PATH = {
         }
 
         const mistakeVerbs = window.STATE.recentMistakes.map(m => m.verb);
-        
+
         // Separar en fallados y no fallados
         const mistakes = vocab.filter(item => mistakeVerbs.includes(item.verb));
         const others = vocab.filter(item => !mistakeVerbs.includes(item.verb));
@@ -316,7 +327,7 @@ const PATH = {
         this.mistakesMade = 0;
         this.matchedPairs = 0;
         this.currentPairSelection = null;
-        
+
         if (!document.getElementById('ex-overlay')) {
             const overlay = document.createElement('div');
             overlay.id = 'ex-overlay';
@@ -325,7 +336,7 @@ const PATH = {
         }
         document.getElementById('ex-overlay').classList.add('active');
         this.updateStreakVisuals();
-        
+
         this.renderExercise();
     },
 
@@ -349,19 +360,19 @@ const PATH = {
             "complete": 20,
             "pairs": 20
         };
-        
+
         let validModes = ["choice", "input", "pairs"];
         if (sentenceExample) {
             validModes.push("complete");
         }
-        
+
         if (avoidMode && validModes.length > 1) {
             validModes = validModes.filter(m => m !== avoidMode);
         }
-        
+
         let totalWeight = 0;
         validModes.forEach(m => totalWeight += baseWeights[m]);
-        
+
         let rand = Math.random() * totalWeight;
         let mode = validModes[0];
         for (let m of validModes) {
@@ -382,7 +393,7 @@ const PATH = {
             }
             const opts = [...wrongOpts, item.verb].sort(() => 0.5 - Math.random());
             return { item, mode, type: 'choice', q: `${mistakeHtml}<br>¿Cómo se dice "${item.translation}"? ${hintHtml}`, options: opts, correct: opts.indexOf(item.verb) };
-        } 
+        }
         else if (mode === "input") {
             return { item, mode, type: 'input', q: `${mistakeHtml}<br>Traduce: "${item.translation}" ${hintHtml}`, correct: item.verb };
         }
@@ -394,7 +405,7 @@ const PATH = {
                 hiddenWord = words[Math.floor(Math.random() * words.length)];
             }
             const blanked = sentenceQ.replace(hiddenWord, "[_____]");
-            
+
             const wrongOpts = [];
             while(wrongOpts.length < 2) {
                 const w = DICTIONARY_DATA[Math.floor(Math.random() * DICTIONARY_DATA.length)];
@@ -490,18 +501,18 @@ const PATH = {
         clearInterval(this.pairsTimerInterval);
         this.pairsTimeLeft = 30;
         const display = document.getElementById('pairs-countdown');
-        
+
         this.pairsTimerInterval = setInterval(() => {
             this.pairsTimeLeft--;
             if (display) display.textContent = this.pairsTimeLeft;
-            
+
             if (this.pairsTimeLeft <= 0) {
                 clearInterval(this.pairsTimerInterval);
                 if (display) display.parentElement.style.color = 'var(--bolivia-red)';
             }
         }, 1000);
     },
-    
+
     moveOrderToken(el) {
         this.playPopSound();
         const dropzone = document.getElementById('order-dropzone');
@@ -535,12 +546,12 @@ const PATH = {
                 if (typeof AUDIO !== 'undefined') AUDIO.playError();
                 first.el.classList.add('pairs-wrong', 'shake');
                 el.classList.add('pairs-wrong', 'shake');
-                
+
                 // Descontar vida
                 this.sessionLives--;
                 const livesEl = document.getElementById('ex-lives');
                 if (livesEl) livesEl.textContent = `❤️ ${this.sessionLives}`;
-                
+
                 setTimeout(() => {
                     first.el.classList.remove('selected', 'pairs-wrong', 'shake');
                     el.classList.remove('selected', 'pairs-wrong', 'shake');
@@ -573,8 +584,8 @@ const PATH = {
 
     checkAnswer(selected, correct) {
         const opts = document.querySelectorAll('.ex-option');
-        opts.forEach(o => o.style.pointerEvents = 'none'); 
-        
+        opts.forEach(o => o.style.pointerEvents = 'none');
+
         if (selected === correct) {
             document.getElementById(`opt-${selected}`).style.background = 'var(--bolivia-green)';
             document.getElementById(`opt-${selected}`).style.color = 'white';
@@ -584,7 +595,7 @@ const PATH = {
             document.getElementById(`opt-${selected}`).style.color = 'white';
             document.getElementById(`opt-${correct}`).style.background = 'var(--bolivia-green)';
             document.getElementById(`opt-${correct}`).style.color = 'white';
-            
+
             const correctStr = this.sessionQuestions[this.currentExIndex].options[correct];
             setTimeout(() => this.handleWrong(correctStr), 1500);
         }
@@ -594,7 +605,7 @@ const PATH = {
         const input = document.getElementById('ex-input-field').value.toLowerCase().trim();
         const normalizedInput = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const normalizedCorrect = correct.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        
+
         if (normalizedInput === normalizedCorrect) {
             document.getElementById('ex-input-field').style.borderColor = 'var(--bolivia-green)';
             this.handleCorrect();
@@ -606,6 +617,7 @@ const PATH = {
 
     handleCorrect() {
         this.comboCount++;
+        this.updateStreakVisuals();
 
         if (this.comboCount > 0 && this.comboCount % 5 === 0) {
             this.playFestiveSound();
@@ -656,12 +668,12 @@ const PATH = {
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             animation: popIn 0.3s ease-out forwards;
         `;
-        
+
         let overrideBtnHtml = '';
         if (overrideCallback && overridesLeft > 0) {
             overrideBtnHtml = `<button class="btn-secondary" style="margin-top: 12px; width: 100%; background: transparent; border: 2px solid var(--border); color: var(--ink); padding: 12px; font-weight: bold; border-radius: 12px; cursor: pointer;" id="alert-override-btn">🏳️ Mi respuesta es correcta (${overridesLeft})</button>`;
         }
-        
+
         box.innerHTML = `
             <p style="font-size: 18px; font-weight: 800; color: var(--ink); white-space: pre-line;">${safeMsg}</p>
             <button class="btn-primary" style="margin-top: 16px; width: 100%; background: ${isError ? 'var(--bolivia-red)' : 'var(--bolivia-green)'}; box-shadow: 0 4px 0 ${isError ? 'darkred' : 'darkgreen'};" id="alert-ok-btn">CONTINUAR</button>
@@ -670,12 +682,12 @@ const PATH = {
         div.appendChild(box);
         const overlay = document.getElementById('ex-overlay');
         if(overlay) overlay.appendChild(div);
-        
+
         document.getElementById('alert-ok-btn').onclick = () => {
             div.remove();
             if (callback) callback();
         };
-        
+
         if (overrideCallback && overridesLeft > 0) {
             document.getElementById('alert-override-btn').onclick = () => {
                 div.remove();
@@ -691,7 +703,7 @@ const PATH = {
         this.mistakesMade = (this.mistakesMade || 0) + 1;
         this.updateStreakVisuals();
         let msg = correctAnswerStr ? `❌ Mana ajinachu.\n\nLa respuesta correcta era:\n"${correctAnswerStr}"` : "❌ Mana ajinachu.";
-        
+
         this.sessionLives--;
         if (window.STATE) {
             window.STATE.totalAttempts++;
@@ -705,11 +717,11 @@ const PATH = {
         if (this.sessionLives <= 0) {
             this.showAlert("💔 Has fallado 3 veces.\n\n¡Vuelve a intentarlo desde el principio!", true, () => {
                 this.closeExercise();
-                this.render(); 
+                this.render();
             });
             return;
         }
-        
+
         let overrideCb = null;
         if (this.overrideCount > 0) {
             overrideCb = () => {
@@ -718,13 +730,13 @@ const PATH = {
                 this.handleCorrect(); // Tratar como correcto
             };
         }
-        
+
         this.showAlert(msg, true, () => {
             const currentEx = this.sessionQuestions[this.currentExIndex];
             const newEx = this.generateRandomQuestion(currentEx.item, currentEx.mode, true);
             this.sessionQuestions.push(newEx);
             this.currentExIndex++;
-            this.renderExercise(); 
+            this.renderExercise();
         }, overrideCb, this.overrideCount);
     },
 
@@ -737,10 +749,10 @@ const PATH = {
             "ama saqepuychu"
         ];
         const msg = messages[Math.floor(Math.random() * messages.length)];
-        
+
         // Determinar el emoji de la llama según la racha
         const llamaEmoji = this.comboCount > 15 ? '🔥' : '🦙'; // Usa fuego para rachas altas
-        
+
         const container = document.createElement('div');
         container.className = 'llama-combo-container';
         container.innerHTML = `
@@ -749,7 +761,7 @@ const PATH = {
             <div class="llama-combo-img" style="display:none; font-size:60px;">${llamaEmoji}</div>
         `;
         document.body.appendChild(container);
-        
+
         // Auto-eliminar después de 3 segundos
         setTimeout(() => {
             container.classList.add('out');
@@ -792,7 +804,7 @@ const PATH = {
             "¡Walejlla!"
         ];
         const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
-        
+
         const overlay = document.getElementById('ex-overlay');
         if (!overlay) return;
 
@@ -801,7 +813,7 @@ const PATH = {
                 <div class="summary-content">
                     <div class="summary-header">LECCIÓN COMPLETADA</div>
                     <div class="summary-congrats">${randomPhrase}</div>
-                    
+
                     <div class="summary-stats">
                         <div class="summary-stat-card">
                             <div class="stat-icon">✨</div>
@@ -829,7 +841,7 @@ const PATH = {
 
         document.getElementById('summary-share-btn').onclick = () => {
             const shareText = `¡He completado una lección en Yachakuna! 🏔️\n"${randomPhrase}"\nGanando +${xp} XP aprendiendo Quechua. ✨\n#Yachakuna #Quechua #AprendeQuechua`;
-            
+
             navigator.clipboard.writeText(shareText).then(() => {
                 const btn = document.getElementById('summary-share-btn');
                 const originalText = btn.innerHTML;
@@ -837,7 +849,7 @@ const PATH = {
                 btn.style.color = "var(--bolivia-green)";
                 btn.style.borderColor = "var(--bolivia-green)";
                 if (typeof AUDIO !== 'undefined') AUDIO.playPop();
-                
+
                 // Registrar share y verificar insignias
                 if (window.STATE) {
                     window.STATE.sharesCount = (window.STATE.sharesCount || 0) + 1;
@@ -898,12 +910,12 @@ const PATH = {
             </div>
         `;
         document.body.appendChild(notification);
-        
+
         if (typeof AUDIO !== 'undefined' && AUDIO.playSuccess) AUDIO.playSuccess();
         else this.playSuccessSound();
 
         setTimeout(() => notification.classList.add('active'), 100);
-        
+
         setTimeout(() => {
             notification.classList.remove('active');
             setTimeout(() => notification.remove(), 600);
