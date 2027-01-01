@@ -1,0 +1,91 @@
+/* css/variables.css */
+:root {
+    /* ─── Tipografía ─── */
+    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --font-display: 'Fraunces', Georgia, serif;
+
+    /* ─── Paleta base - Modo Claro ─── */
+    --background: #ffffff;
+    --paper: #ffffff;
+    --ink: #3c3c3c;
+    --ink-light: #777777;
+    --border: #e5e5e5;
+    --cream: #fff8e8;
+
+    /* ─── Identidad Visual ─── */
+    --blue: #1cb0f6;
+    --blue-rgb: 28, 176, 246;
+    --blue-light: #ddf4ff;
+    --blue-dark: #1899d6;
+    --blue-mid: #7ac4e8;
+
+    --bolivia-green: #007a33;
+    --bolivia-green-dark: #005f27;
+    --bolivia-red: #c8102e;
+    --bolivia-yellow: #f4c115;
+    --bolivia-yellow-dark: #c99a00;
+
+    --gold: #ffc800;
+    --gold-dark: #8a5800;
+
+    --bolivia-green-light: #eafff0;
+    --bolivia-red-light: #ffebeb;
+    --cream-border: #f0e0c0;
+
+    /* ─── Sombras y Efectos ─── */
+    --shadow: #d4d4d4;
+    --duo-shadow-border: 0 2px 0 var(--border);
+    --duo-shadow-green: 0 4px 0 var(--bolivia-green-dark);
+    --transition-speed: 0.3s;
+}
+
+/* ─── Modo Oscuro ─── */
+.dark-mode {
+    --background: #131f24;
+    --paper: #1b292f;
+    --ink: #f1f7fb;
+    --ink-light: #afafaf;
+    --border: #37464f;
+    --cream: #131f24;
+
+    --blue-light: #1b3a4b;
+    --blue-mid: #2a6f8c;
+
+    --bolivia-green: #23ad5c;
+    --bolivia-green-dark: #1a8a44;
+
+    --bolivia-red: #ff4b4b;
+    --bolivia-yellow: #ffd32c;
+    --bolivia-yellow-dark: #b8960e;
+
+    --bolivia-green-light: #2a4a3a;
+    --bolivia-red-light: #4a2a2a;
+    --cream-border: #4a3a2a;
+
+    --gold-dark: #cc9a00;
+    --shadow: #0a1418;
+}
+
+/* ─── Aplicación global ─── */
+body {
+    background-color: var(--background);
+    color: var(--ink);
+    transition: background-color var(--transition-speed), color var(--transition-speed);
+}
+
+/* Corrección de visibilidad para el encabezado en Modo Oscuro */
+.header-text h1,
+.header-text p {
+    color: #ffffff !important;
+}
+
+.dark-mode .main-header {
+    background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+}
+
+/* Asegura que los títulos y etiquetas de las unidades del camino sean legibles */
+.unit-header h3,
+.unit-header p,
+.node-label {
+    color: var(--ink);
+}

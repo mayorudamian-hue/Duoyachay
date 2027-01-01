@@ -1,0 +1,61 @@
+/* css/components.css */
+
+/* ─── Botones estilo Duolingo ─── */
+.btn-primary {
+    background: var(--bolivia-green);
+    color: white;
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 16px;
+    padding: 14px 24px;
+    border: none;
+    border-radius: 16px;
+    box-shadow: var(--duo-shadow-green);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    width: 100%;
+}
+
+.btn-primary:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 transparent;
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: var(--duo-shadow-green);
+}
+
+.btn-secondary {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 16px;
+    padding: 14px 24px;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--duo-shadow-border);
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+    text-transform: uppercase;
+    width: 100%;
+}
+
+.btn-secondary:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 transparent;
+}
+
+/* ─── Tarjetas ─── */
+.card {
+    background: var(--paper);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
